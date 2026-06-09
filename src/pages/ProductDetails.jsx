@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import API from "../api/axios";
+import { toast } from "react-toastify";
 import { 
   Star, 
   ShoppingCart, 
@@ -81,18 +82,32 @@ const ProductDetails = () => {
     return reviewUserId === currentUserId && currentUserId !== undefined;
   });
 
-  const handleAddToCart = async () => {
-    try {
-      setAddingToCart(true);
-      await API.post("/cart", { productId: product._id, quantity });
-      setShowSuccessMessage(true);
-      setTimeout(() => setShowSuccessMessage(false), 3000);
-    } catch (err) {
-      alert("Failed to add to cart");
-    } finally {
-      setAddingToCart(false);
-    }
-  };
+const handleAddToCart = async () => {
+  console.log("currentUser =", currentUser);
+
+  if (!currentUser) {
+    alert("Please login first to add products to your cart");
+    navigate("/login");
+    return;
+  }
+
+  try {
+    setAddingToCart(true);
+
+    await API.post("/cart", {
+      productId: product._id,
+      quantity,
+    });
+
+    setShowSuccessMessage(true);
+    setTimeout(() => setShowSuccessMessage(false), 3000);
+  } catch (err) {
+    console.log(err);
+    alert(err.response?.data?.message || "Failed to add to cart");
+  } finally {
+    setAddingToCart(false);
+  }
+};
 
   const handleAddReview = async () => {
     if (!currentUser) return alert("Please login first!");
